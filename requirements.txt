@@ -1,0 +1,962 @@
+# requirements.txt
+torch>=1.11.0
+torchvision>=0.12.0
+torchaudio>=0.11.0
+gradio>=3.0.0
+matplotlib>=3.5.0
+seaborn>=0.11.0
+pillow>=8.0.0
+numpy>=1.21.0
+jupyter>=1.0.0
+jupyterlab>=3.0.0
+opencv-python>=4.5.0
+scikit-learn>=1.0.0
+pandas>=1.3.0
+tqdm>=4.62.0
+
+# ====================================
+# setup.py
+# ====================================
+
+from setuptools import setup, find_packages
+
+setup(
+    name="landmark-classifier",
+    version="1.0.0",
+    description="AI Landmark Classification Project with CNN and Transfer Learning",
+    author="AI Education Project",
+    packages=find_packages(),
+    install_requires=[
+        "torch>=1.11.0",
+        "torchvision>=0.12.0",
+        "gradio>=3.0.0",
+        "matplotlib>=3.5.0",
+        "pillow>=8.0.0",
+        "numpy>=1.21.0",
+        "jupyter>=1.0.0"
+    ],
+    python_requires=">=3.7",
+    classifiers=[
+        "Development Status :: 4 - Beta",
+        "Intended Audience :: Education",
+        "License :: OSI Approved :: MIT License",
+        "Programming Language :: Python :: 3.7",
+        "Programming Language :: Python :: 3.8",
+        "Programming Language :: Python :: 3.9",
+    ],
+)
+
+# ====================================
+# environment.yml (Conda environment)
+# ====================================
+
+name: landmark_classifier
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.8
+  - pytorch=1.11.0
+  - torchvision=0.12.0
+  - torchaudio=0.11.0
+  - cudatoolkit=11.3
+  - matplotlib=3.5.0
+  - seaborn=0.11.0
+  - pillow=8.0.0
+  - numpy=1.21.0
+  - pandas=1.3.0
+  - scikit-learn=1.0.0
+  - jupyter=1.0.0
+  - jupyterlab=3.0.0
+  - pip
+  - pip:
+    - gradio>=3.0.0
+    - opencv-python>=4.5.0
+    - tqdm>=4.62.0
+
+# ====================================
+# Dockerfile
+# ====================================
+
+FROM python:3.8-slim
+
+WORKDIR /app
+
+# Sistem bağımlılıklarını yükle
+RUN apt-get update && apt-get install -y \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender-dev \
+    libgomp1 \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+# Python requirements'ları kopyala ve yükle
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Proje dosyalarını kopyala
+COPY . .
+
+# Port açığa çıkar
+EXPOSE 7860
+
+# Uygulamayı başlat
+CMD ["python", "complete_landmark_project.py"]
+
+# ====================================
+# .gitignore
+# ====================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# PyTorch models
+*.pth
+*.pt
+models/*.pt
+models/*.pth
+
+# Data folders
+landmark_images/
+data/
+dataset/
+*.zip
+*.tar.gz
+
+# Results and logs
+results/
+logs/
+outputs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+
+# ====================================
+# install_script.sh (Linux/Mac kurulum scripti)
+# ====================================
+
+#!/bin/bash
+
+echo "🚀 Landmark Classifier Project Kurulum Scripti"
+echo "================================================"
+
+# Python versiyonunu kontrol et
+python_version=$(python3 --version 2>&1 | awk '{print $2}' | cut -d. -f1,2)
+required_version="3.7"
+
+if [ "$(printf '%s\n' "$required_version" "$python_version" | sort -V | head -n1)" = "$required_version" ]; then
+    echo "✅ Python versiyonu uygun: $python_version"
+else
+    echo "❌ Python 3.7+ gerekli. Mevcut versiyon: $python_version"
+    exit 1
+fi
+
+# Virtual environment oluştur
+echo "📦 Virtual environment oluşturuluyor..."
+python3 -m venv landmark_env
+source landmark_env/bin/activate
+
+# Requirements'ları yükle
+echo "📚 Gerekli paketler yükleniyor..."
+pip install --upgrade pip
+pip install -r requirements.txt
+
+# CUDA kontrolü
+echo "🔍 CUDA kontrolü yapılıyor..."
+python3 -c "import torch; print('CUDA Available:', torch.cuda.is_available())"
+
+echo "✅ Kurulum tamamlandı!"
+echo "🎯 Projeyi çalıştırmak için:"
+echo "   source landmark_env/bin/activate"
+echo "   python complete_landmark_project.py"
+
+# ====================================
+# install_script.bat (Windows kurulum scripti)
+# ====================================
+
+@echo off
+echo 🚀 Landmark Classifier Project Kurulum Scripti
+echo ================================================
+
+REM Python versiyonunu kontrol et
+python --version >nul 2>&1
+if errorlevel 1 (
+    echo ❌ Python bulunamadı! Lütfen Python 3.7+ yükleyin.
+    pause
+    exit /b 1
+)
+
+echo ✅ Python bulundu
+
+REM Virtual environment oluştur
+echo 📦 Virtual environment oluşturuluyor...
+python -m venv landmark_env
+call landmark_env\Scripts\activate.bat
+
+REM Requirements'ları yükle
+echo 📚 Gerekli paketler yükleniyor...
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+REM CUDA kontrolü
+echo 🔍 CUDA kontrolü yapılıyor...
+python -c "import torch; print('CUDA Available:', torch.cuda.is_available())"
+
+echo ✅ Kurulum tamamlandı!
+echo 🎯 Projeyi çalıştırmak için:
+echo    landmark_env\Scripts\activate.bat
+echo    python complete_landmark_project.py
+pause
+
+# ====================================
+# config.py (Proje ayarları)
+# ====================================
+
+# Proje Ayarları
+PROJECT_CONFIG = {
+    # Veri ayarları
+    'DATA_DIR': './landmark_images/train',
+    'TEST_DIR': './landmark_images/test',
+    'BATCH_SIZE': 32,
+    'NUM_WORKERS': 4,
+    'VALIDATION_SPLIT': 0.2,
+    
+    # Model ayarları
+    'IMAGE_SIZE': (224, 224),
+    'NUM_CLASSES': 50,  # Otomatik tespit edilecek
+    
+    # Eğitim ayarları
+    'LEARNING_RATE': 0.001,
+    'NUM_EPOCHS': 25,
+    'PATIENCE': 7,  # Early stopping
+    'FINE_TUNE_EPOCH': 10,
+    
+    # Model isimleri
+    'MODELS_TO_TRAIN': ['resnet50', 'densenet121', 'efficientnet_b3', 'scratch'],
+    
+    # Dosya yolları
+    'MODELS_DIR': './models',
+    'RESULTS_DIR': './results',
+    'LOGS_DIR': './logs',
+    
+    # Web app ayarları
+    'WEB_APP_PORT': 7860,
+    'SHARE_GRADIO': True,
+    
+    # Tahmin ayarları
+    'TOP_K_PREDICTIONS': 5,
+    'CONFIDENCE_THRESHOLD': 0.1,
+    
+    # Performans ayarları
+    'USE_MIXED_PRECISION': True,
+    'BENCHMARK_RUNS': 5
+}
+
+# Model hiperparametreleri
+MODEL_CONFIGS = {
+    'scratch': {
+        'learning_rate': 0.001,
+        'weight_decay': 1e-4,
+        'epochs': 30,
+        'scheduler': 'ReduceLROnPlateau'
+    },
+    'resnet50': {
+        'learning_rate': 0.001,
+        'weight_decay': 1e-4,
+        'epochs': 20,
+        'fine_tune_epoch': 10,
+        'scheduler': 'ReduceLROnPlateau'
+    },
+    'densenet121': {
+        'learning_rate': 0.0005,
+        'weight_decay': 1e-4,
+        'epochs': 20,
+        'fine_tune_epoch': 8,
+        'scheduler': 'StepLR'
+    },
+    'efficientnet_b3': {
+        'learning_rate': 0.0008,
+        'weight_decay': 5e-5,
+        'epochs': 25,
+        'fine_tune_epoch': 12,
+        'scheduler': 'CosineAnnealingLR'
+    }
+}
+
+# Data augmentation ayarları
+AUGMENTATION_CONFIG = {
+    'rotation_degrees': 15,
+    'horizontal_flip_prob': 0.5,
+    'color_jitter': {
+        'brightness': 0.2,
+        'contrast': 0.2,
+        'saturation': 0.2,
+        'hue': 0.1
+    },
+    'random_affine': {
+        'degrees': 0,
+        'translate': (0.1, 0.1)
+    },
+    'perspective_distortion': 0.2
+}
+
+# ====================================
+# test_project.py (Proje test scripti)
+# ====================================
+
+import unittest
+import torch
+import os
+from PIL import Image
+import numpy as np
+
+class TestLandmarkProject(unittest.TestCase):
+    """
+    Proje için test sınıfı
+    """
+    
+    def setUp(self):
+        """Test ortamını hazırla"""
+        self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+        self.test_image_size = (224, 224)
+        
+    def test_model_loading(self):
+        """Model yükleme testı"""
+        model_path = "models/final_landmark_classifier.pt"
+        
+        if os.path.exists(model_path):
+            try:
+                model = torch.jit.load(model_path, map_location=self.device)
+                model.eval()
+                self.assertIsNotNone(model)
+                print("✅ Model yükleme testi başarılı")
+            except Exception as e:
+                self.fail(f"Model yükleme hatası: {str(e)}")
+        else:
+            self.skipTest("Model dosyası bulunamadı")
+    
+    def test_image_preprocessing(self):
+        """Görüntü önişleme testi"""
+        # Dummy görüntü oluştur
+        dummy_image = Image.fromarray(np.random.randint(0, 255, (224, 224, 3), dtype=np.uint8))
+        
+        try:
+            # Transform uygula
+            transformed = test_transforms(dummy_image)
+            
+            # Boyut kontrolü
+            self.assertEqual(transformed.shape, (3, 224, 224))
+            
+            # Değer aralığı kontrolü (normalize edilmiş olmalı)
+            self.assertTrue(transformed.min() >= -3.0)
+            self.assertTrue(transformed.max() <= 3.0)
+            
+            print("✅ Görüntü önişleme testi başarılı")
+            
+        except Exception as e:
+            self.fail(f"Görüntü önişleme hatası: {str(e)}")
+    
+    def test_model_inference(self):
+        """Model inference testi"""
+        model_path = "models/final_landmark_classifier.pt"
+        classes_path = "models/final_landmark_classifier_classes.json"
+        
+        if os.path.exists(model_path) and os.path.exists(classes_path):
+            try:
+                predictor = LandmarkPredictor(model_path, classes_path)
+                
+                # Dummy görüntü ile test
+                dummy_image = Image.fromarray(np.random.randint(0, 255, (224, 224, 3), dtype=np.uint8))
+                results = predictor.predict_single_image(dummy_image, show_visualization=False)
+                
+                # Sonuç kontrolü
+                self.assertIsNotNone(results)
+                self.assertGreater(len(results), 0)
+                self.assertIn('landmark', results[0])
+                self.assertIn('confidence', results[0])
+                
+                print("✅ Model inference testi başarılı")
+                
+            except Exception as e:
+                self.fail(f"Model inference hatası: {str(e)}")
+        else:
+            self.skipTest("Model veya classes dosyası bulunamadı")
+    
+    def test_web_app_creation(self):
+        """Web uygulaması oluşturma testi"""
+        model_path = "models/final_landmark_classifier.pt"
+        classes_path = "models/final_landmark_classifier_classes.json"
+        
+        if os.path.exists(model_path) and os.path.exists(classes_path):
+            try:
+                app = create_advanced_web_app(model_path, classes_path)
+                self.assertIsNotNone(app)
+                print("✅ Web uygulaması oluşturma testi başarılı")
+                
+            except Exception as e:
+                self.fail(f"Web uygulaması oluşturma hatası: {str(e)}")
+        else:
+            self.skipTest("Model dosyaları bulunamadı")
+
+def run_tests():
+    """Testleri çalıştır"""
+    print("🧪 PROJECT TESTS BAŞLIYOR")
+    print("=" * 30)
+    
+    unittest.main(verbosity=2, exit=False)
+
+# ====================================
+# project_utils.py (Yardımcı fonksiyonlar)
+# ====================================
+
+import os
+import json
+import torch
+from datetime import datetime
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+def check_system_requirements():
+    """
+    Sistem gereksinimlerini kontrol eder
+    """
+    print("🔍 SİSTEM GEREKSİNİMLERİ KONTROLÜ")
+    print("=" * 35)
+    
+    checks = {}
+    
+    # Python versiyonu
+    import sys
+    python_version = sys.version_info
+    checks['python'] = python_version >= (3, 7)
+    print(f"🐍 Python: {python_version.major}.{python_version.minor}.{python_version.micro} " + 
+          ("✅" if checks['python'] else "❌"))
+    
+    # PyTorch
+    try:
+        import torch
+        torch_version = torch.__version__
+        checks['pytorch'] = True
+        print(f"🔥 PyTorch: {torch_version} ✅")
+        
+        # CUDA kontrolü
+        cuda_available = torch.cuda.is_available()
+        if cuda_available:
+            gpu_name = torch.cuda.get_device_name(0)
+            print(f"🎮 GPU: {gpu_name} ✅")
+        else:
+            print(f"💻 GPU: CPU mode ⚠️")
+        
+    except ImportError:
+        checks['pytorch'] = False
+        print(f"🔥 PyTorch: Not installed ❌")
+    
+    # Diğer kütüphaneler
+    libraries = ['torchvision', 'matplotlib', 'PIL', 'numpy', 'gradio']
+    for lib in libraries:
+        try:
+            __import__(lib)
+            checks[lib] = True
+            print(f"📚 {lib}: ✅")
+        except ImportError:
+            checks[lib] = False
+            print(f"📚 {lib}: ❌")
+    
+    # Disk alanı kontrolü
+    import shutil
+    disk_space = shutil.disk_usage('.').free / (1024**3)  # GB
+    checks['disk_space'] = disk_space > 5
+    print(f"💽 Disk alanı: {disk_space:.1f} GB " + ("✅" if checks['disk_space'] else "❌"))
+    
+    all_good = all(checks.values())
+    
+    if all_good:
+        print(f"\n🎉 Tüm gereksinimler karşılandı!")
+    else:
+        print(f"\n⚠️ Bazı gereksinimler eksik!")
+        print(f"💡 requirements.txt dosyasını kullanarak eksikleri yükleyin:")
+        print(f"   pip install -r requirements.txt")
+    
+    return checks
+
+def create_sample_data():
+    """
+    Test için örnek veri oluşturur
+    """
+    print("🎨 Örnek veri oluşturuluyor...")
+    
+    sample_classes = ['eiffel_tower', 'statue_liberty', 'big_ben', 'colosseum', 'taj_mahal']
+    
+    for class_name in sample_classes:
+        class_dir = f"sample_data/train/{class_name}"
+        os.makedirs(class_dir, exist_ok=True)
+        
+        # Her sınıf için 10 örnek görüntü oluştur
+        for i in range(10):
+            # Rastgele renk desen oluştur
+            image_array = np.random.randint(0, 255, (224, 224, 3), dtype=np.uint8)
+            
+            # Sınıfa özel renk verin
+            if class_name == 'eiffel_tower':
+                image_array[:, :, 0] = np.random.randint(100, 200, (224, 224))  # Gri tonlar
+            elif class_name == 'statue_liberty':
+                image_array[:, :, 1] = np.random.randint(150, 255, (224, 224))  # Yeşil tonlar
+            elif class_name == 'big_ben':
+                image_array[:, :, :] = np.random.randint(80, 150, (224, 224, 3))  # Koyu tonlar
+            
+            image = Image.fromarray(image_array)
+            image.save(f"{class_dir}/{class_name}_{i+1:02d}.jpg")
+    
+    print(f"✅ Örnek veri oluşturuldu: sample_data/train/")
+    print(f"📊 {len(sample_classes)} sınıf, her sınıfta 10 görüntü")
+
+def generate_project_summary():
+    """
+    Proje özeti oluşturur
+    """
+    summary = {
+        'project_name': 'Landmark Classifier',
+        'creation_date': datetime.now().isoformat(),
+        'total_models': 0,
+        'best_accuracy': 0,
+        'files_created': [],
+        'system_info': {
+            'python_version': f"{sys.version_info.major}.{sys.version_info.minor}",
+            'torch_version': torch.__version__ if 'torch' in globals() else 'Not available',
+            'cuda_available': torch.cuda.is_available() if 'torch' in globals() else False
+        }
+    }
+    
+    # Model dosyalarını say
+    if os.path.exists('models'):
+        model_files = [f for f in os.listdir('models') if f.endswith('.pt')]
+        summary['total_models'] = len(model_files)
+        summary['files_created'].extend([f"models/{f}" for f in model_files])
+    
+    # Results dosyalarını ekle
+    if os.path.exists('results'):
+        result_files = os.listdir('results')
+        summary['files_created'].extend([f"results/{f}" for f in result_files])
+    
+    # Test sonuçlarından en iyi accuracy'yi al
+    test_results_path = 'results/test_results.json'
+    if os.path.exists(test_results_path):
+        with open(test_results_path, 'r') as f:
+            test_data = json.load(f)
+            summary['best_accuracy'] = test_data.get('overall_accuracy', 0)
+    
+    # Özeti kaydet
+    with open('project_summary.json', 'w', encoding='utf-8') as f:
+        json.dump(summary, f, ensure_ascii=False, indent=2)
+    
+    print("📋 Proje özeti oluşturuldu: project_summary.json")
+    return summary
+
+# ====================================
+# run_full_pipeline.py (Tam pipeline scripti)
+# ====================================
+
+#!/usr/bin/env python3
+"""
+Landmark Classifier Project - Full Pipeline Runner
+Bu script projenin tüm aşamalarını otomatik olarak çalıştırır
+"""
+
+import argparse
+import sys
+import os
+
+def parse_arguments():
+    """
+    Komut satırı argümanlarını parse eder
+    """
+    parser = argparse.ArgumentParser(description='Landmark Classifier Project Runner')
+    
+    parser.add_argument('--data-dir', type=str, default='./landmark_images/train',
+                       help='Eğitim verisi dizini')
+    parser.add_argument('--batch-size', type=int, default=32,
+                       help='Batch size')
+    parser.add_argument('--epochs', type=int, default=25,
+                       help='Eğitim epoch sayısı')
+    parser.add_argument('--models', nargs='+', 
+                       choices=['scratch', 'resnet50', 'densenet121', 'efficientnet_b3', 'all'],
+                       default=['all'],
+                       help='Eğitilecek modeller')
+    parser.add_argument('--no-app', action='store_true',
+                       help='Web uygulaması oluşturma')
+    parser.add_argument('--quick-test', action='store_true',
+                       help='Hızlı test modu (az epoch)')
+    parser.add_argument('--create-sample-data', action='store_true',
+                       help='Örnek veri oluştur')
+    
+    return parser.parse_args()
+
+def main():
+    """
+    Ana çalıştırma fonksiyonu
+    """
+    args = parse_arguments()
+    
+    print("🚀 LANDMARK CLASSIFIER PROJECT")
+    print("=" * 50)
+    print(f"📁 Veri dizini: {args.data_dir}")
+    print(f"🔢 Batch size: {args.batch_size}")
+    print(f"🔄 Epoch sayısı: {args.epochs}")
+    print(f"🤖 Modeller: {args.models}")
+    print("=" * 50)
+    
+    # Örnek veri oluştur (istenirse)
+    if args.create_sample_data:
+        create_sample_data()
+        args.data_dir = "./sample_data/train"
+    
+    # Sistem gereksinimlerini kontrol et
+    system_ok = check_system_requirements()
+    if not all(system_ok.values()):
+        print("❌ Sistem gereksinimleri karşılanmadı!")
+        return 1
+    
+    # Veri dizini kontrolü
+    if not os.path.exists(args.data_dir):
+        print(f"❌ Veri dizini bulunamadı: {args.data_dir}")
+        print("💡 --create-sample-data parametresi ile örnek veri oluşturabilirsiniz")
+        return 1
+    
+    # Hızlı test modu
+    if args.quick_test:
+        args.epochs = 3
+        print("⚡ Hızlı test modu aktif (3 epoch)")
+    
+    try:
+        # Projeyi çalıştır
+        if args.no_app:
+            _, results, class_names = run_complete_project(args.data_dir, create_app=False)
+        else:
+            app, results, class_names = run_complete_project(args.data_dir, create_app=True)
+        
+        if results:
+            # Proje özetini oluştur
+            summary = generate_project_summary()
+            
+            print(f"\n🎊 PROJE BAŞARIYLA TAMAMLANDI!")
+            print(f"📊 {summary['total_models']} model eğitildi")
+            print(f"🎯 En iyi accuracy: {summary['best_accuracy']:.2f}%")
+            
+            if not args.no_app and 'app' in locals():
+                print(f"\n🌐 Web uygulamasını başlatmak için:")
+                print(f"   app.launch(share=True)")
+            
+            return 0
+        else:
+            print("❌ Proje tamamlanamadı!")
+            return 1
+            
+    except KeyboardInterrupt:
+        print("\n⏹️ Kullanıcı tarafından durduruldu")
+        return 1
+    except Exception as e:
+        print(f"❌ Beklenmeyen hata: {str(e)}")
+        return 1
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+# ====================================
+# notebook_template.ipynb (Jupyter notebook template)
+# ====================================
+
+NOTEBOOK_TEMPLATE = {
+    "cells": [
+        {
+            "cell_type": "markdown",
+            "metadata": {},
+            "source": [
+                "# 🏛️ Landmark Classifier Project\n",
+                "\n",
+                "Bu notebook ile dünya çapındaki ünlü landmarks'ları tanıyan bir AI sistemi geliştireceğiz.\n",
+                "\n",
+                "## 📋 Proje Aşamaları:\n",
+                "1. **Veri Analizi** - Veri setinin incelenmesi\n",
+                "2. **CNN From Scratch** - Sıfırdan CNN modeli\n",
+                "3. **Transfer Learning** - Önceden eğitilmiş modeller\n",
+                "4. **Model Karşılaştırma** - Performans analizi\n",
+                "5. **Web Uygulaması** - Interaktif tahmin sistemi\n"
+            ]
+        },
+        {
+            "cell_type": "code",
+            "execution_count": None,
+            "metadata": {},
+            "source": [
+                "# Gerekli kütüphaneleri import et\n",
+                "import torch\n",
+                "import torch.nn as nn\n",
+                "import torchvision\n",
+                "import matplotlib.pyplot as plt\n",
+                "import numpy as np\n",
+                "from PIL import Image\n",
+                "\n",
+                "# Proje kodunu yükle\n",
+                "exec(open('complete_landmark_project.py').read())\n",
+                "\n",
+                "# Ortamı hazırla\n",
+                "setup_notebook_environment()\n",
+                "\n",
+                "print('🚀 Ortam hazır!')"
+            ]
+        },
+        {
+            "cell_type": "markdown",
+            "metadata": {},
+            "source": [
+                "## 1️⃣ Veri Seti Analizi\n",
+                "\n",
+                "Öncelikle veri setimizi analiz edelim:"
+            ]
+        },
+        {
+            "cell_type": "code",
+            "execution_count": None,
+            "metadata": {},
+            "source": [
+                "# Veri dizinini ayarlayın\n",
+                "DATA_DIR = './landmark_images/train'  # Kendi veri yolunuzu buraya yazın\n",
+                "\n",
+                "# Veri seti analizi\n",
+                "if os.path.exists(DATA_DIR):\n",
+                "    analyze_dataset_statistics(DATA_DIR)\n",
+                "else:\n",
+                "    print('❌ Veri dizini bulunamadı!')\n",
+                "    print('💡 Örnek veri oluşturmak için:')\n",
+                "    print('create_sample_data()')\n",
+                "    \n",
+                "    # Örnek veri oluştur\n",
+                "    create_sample_data()\n",
+                "    DATA_DIR = './sample_data/train'"
+            ]
+        },
+        {
+            "cell_type": "markdown",
+            "metadata": {},
+            "source": [
+                "## 2️⃣ Model Eğitimi ve Karşılaştırma\n",
+                "\n",
+                "Farklı CNN mimarilerini eğitip karşılaştıralım:"
+            ]
+        },
+        {
+            "cell_type": "code",
+            "execution_count": None,
+            "metadata": {},
+            "source": [
+                "# Modelleri eğit ve karşılaştır\n",
+                "print('🎯 Model eğitimi başlıyor...')\n",
+                "\n",
+                "results, class_names = compare_all_models(DATA_DIR, batch_size=16)\n",
+                "\n",
+                "if results:\n",
+                "    print('✅ Tüm modeller eğitildi!')\n",
+                "    \n",
+                "    # En iyi modeli bul\n",
+                "    best_model_name = max(results.keys(), key=lambda k: results[k]['accuracy'])\n",
+                "    best_accuracy = results[best_model_name]['accuracy']\n",
+                "    \n",
+                "    print(f'🏆 En iyi model: {best_model_name} ({best_accuracy:.2f}%)')\n",
+                "else:\n",
+                "    print('❌ Model eğitimi başarısız!')"
+            ]
+        },
+        {
+            "cell_type": "markdown",
+            "metadata": {},
+            "source": [
+                "## 3️⃣ Web Uygulaması\n",
+                "\n",
+                "Eğitilen modeli kullanarak interaktif web uygulaması oluşturalım:"
+            ]
+        },
+        {
+            "cell_type": "code",
+            "execution_count": None,
+            "metadata": {},
+            "source": [
+                "# Web uygulaması oluştur\n",
+                "model_path = 'models/final_landmark_classifier.pt'\n",
+                "classes_path = 'models/final_landmark_classifier_classes.json'\n",
+                "\n",
+                "if os.path.exists(model_path):\n",
+                "    app = create_advanced_web_app(model_path, classes_path)\n",
+                "    \n",
+                "    if app:\n",
+                "        print('🌐 Web uygulaması hazır!')\n",
+                "        print('🚀 Başlatmak için: app.launch(share=True)')\n",
+                "        \n",
+                "        # Uygulamayı başlat\n",
+                "        app.launch(share=True, inbrowser=True)\n",
+                "    else:\n",
+                "        print('❌ Web uygulaması oluşturulamadı!')\n",
+                "else:\n",
+                "    print('❌ Model dosyası bulunamadı!')"
+            ]
+        },
+        {
+            "cell_type": "markdown",
+            "metadata": {},
+            "source": [
+                "## 4️⃣ Proje Teslimi\n",
+                "\n",
+                "Projeyi teslim için hazırlayalım:"
+            ]
+        },
+        {
+            "cell_type": "code",
+            "execution_count": None,
+            "metadata": {},
+            "source": [
+                "# Proje raporunu oluştur\n",
+                "if 'results' in locals() and 'class_names' in locals():\n",
+                "    generate_project_report(results, class_names)\n",
+                "\n",
+                "# Teslim paketini oluştur\n",
+                "package_name = create_submission_package()\n",
+                "\n",
+                "if package_name:\n",
+                "    print(f'📦 Teslim paketi oluşturuldu: {package_name}')\n",
+                "    print('🎯 Bu dosyayı projenize upload edebilirsiniz!')\n",
+                "    \n",
+                "    # Dosya boyutunu kontrol et\n",
+                "    size_mb = os.path.getsize(package_name) / (1024*1024)\n",
+                "    print(f'📏 Dosya boyutu: {size_mb:.1f} MB')\n",
+                "    \n",
+                "    if size_mb > 500:\n",
+                "        print('⚠️ Uyarı: Dosya boyutu 500MB sınırını aşıyor!')\n",
+                "else:\n",
+                "    print('❌ Teslim paketi oluşturulamadı!')\n",
+                "\n",
+                "# Final kontrol\n",
+                "project_ready = finalize_project()\n",
+                "\n",
+                "if project_ready:\n",
+                "    print('\\n🎉 PROJE BAŞARIYLA TAMAMLANDI!')\n",
+                "    print('🎯 Öğrencilerinize gösterebilecek kalitede!')\n",
+                "else:\n",
+                "    print('\\n⚠️ Bazı dosyalar eksik olabilir.')"
+            ]
+        }
+    ],
+    "metadata": {
+        "kernelspec": {
+            "display_name": "Python 3",
+            "language": "python",
+            "name": "python3"
+        },
+        "language_info": {
+            "name": "python",
+            "version": "3.8.0"
+        }
+    },
+    "nbformat": 4,
+    "nbformat_minor": 4
+}
+
+# Notebook template'ini kaydet
+def save_notebook_template():
+    """
+    Notebook template'ini dosyaya kaydeder
+    """
+    with open('landmark_classifier_template.ipynb', 'w', encoding='utf-8') as f:
+        json.dump(NOTEBOOK_TEMPLATE, f, ensure_ascii=False, indent=2)
+    
+    print("📓 Notebook template oluşturuldu: landmark_classifier_template.ipynb")
+
+# ====================================
+# PROJE BAŞLATMA
+# ====================================
+
+def initialize_complete_project():
+    """
+    Tam projeyi başlatır
+    """
+    print("🎬 LANDMARK CLASSIFIER PROJECT BAŞLATILIYOR")
+    print("=" * 55)
+    
+    # Sistem kontrolü
+    system_checks = check_system_requirements()
+    
+    if not all(system_checks.values()):
+        print("\n❌ Sistem gereksinimleri karşılanmadı!")
+        print("🔧 Lütfen eksik paketleri yükleyin:")
+        print("   pip install -r requirements.txt")
+        return False
+    
+    # Notebook template'ini oluştur
+    save_notebook_template()
+    
+    # Örnek veri oluştur
+    if not os.path.exists('./landmark_images/train'):
+        print("\n📁 Veri dizini bulunamadı. Örnek veri oluşturuluyor...")
+        create_sample_data()
+    
+    print(f"\n✅ Proje başlatma tamamlandı!")
+    print(f"📓 Jupyter notebook'u açın: landmark_classifier_template.ipynb")
+    print(f"🐍 Python script'i çalıştırın: python complete_landmark_project.py")
+    
+    return True
+
+# Script çalıştırıldığında
+if __name__ == "__main__":
+    success = initialize_complete_project()
+    
+    if success:
+        print(f"\n🎯 PROJENİZ HAZIR!")
+        print(f"🎓 Öğrencilerinize modern AI/ML teknikleri öğretebilirsiniz!")
+        print(f"🌟 Hem teorik hem pratik öğrenme sağlar!")
+    else:
+        print(f"\n❌ Proje başlatılamadı. Lütfen hataları düzeltin.")
